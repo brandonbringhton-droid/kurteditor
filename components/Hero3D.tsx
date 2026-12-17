@@ -1,0 +1,20 @@
+"use client";
+import {useEffect,useRef} from "react";
+export default function Hero3D(){const ref=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{let raf=0;let renderer:any;
+  (async()=>{const THREE=await import("three");const canvas=ref.current;if(!canvas)return;
+   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+   const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=7;
+   const geo=new THREE.TorusKnotGeometry(1.6,.5,180,28);
+   const mat=new THREE.MeshPhysicalMaterial({color:0x8B2FC9,metalness:.9,roughness:.15,clearcoat:1});
+   const mesh=new THREE.Mesh(geo,mat);scene.add(mesh);
+   const l1=new THREE.PointLight(0xC92835,60);l1.position.set(5,3,4);scene.add(l1);
+   const l2=new THREE.PointLight(0x8B2FC9,60);l2.position.set(-5,-3,4);scene.add(l2);
+   scene.add(new THREE.AmbientLight(0xffffff,.4));
+   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const resize=()=>{const s=Math.min(canvas.clientWidth,520);renderer.setSize(s,s,false);cam.aspect=1;cam.updateProjectionMatrix();};
+   resize();addEventListener("resize",resize);
+   const tick=(t:number)=>{const scroll=scrollY;mesh.rotation.x=t/2400+scroll/900;mesh.rotation.y=t/1800;const sc=1+Math.min(scroll/1400,.35);mesh.scale.setScalar(sc);renderer.render(scene,cam);if(!reduced)raf=requestAnimationFrame(tick);};
+   raf=requestAnimationFrame(tick);})();
+  return()=>{cancelAnimationFrame(raf);renderer?.dispose?.();};},[]);
+ return <canvas ref={ref} className="w-[min(80vw,520px)] aspect-square mx-auto" aria-hidden="true"/>;}
